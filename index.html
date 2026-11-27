@@ -426,7 +426,21 @@
   .ed-180{display:flex;flex-direction:column;align-items:center;gap:3px;color:#fff;background:rgba(255,255,255,.12);border-radius:12px;padding:8px 10px;font-size:.7rem;font-weight:800;line-height:1.1}
 
   /* --- Administración --- */
-  .es-capturista .solo-admin{display:none!important}
+  body:not(.n-admin) .solo-admin{display:none!important}
+  body:not(.n-consulta) .solo-consulta{display:none!important}
+  .rol-chip{font-size:.68rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:rgba(255,255,255,.22);color:#fff;border-radius:999px;padding:3px 9px;white-space:nowrap}
+  .mis-capturas{font-weight:800;color:var(--turq-deep);margin:4px 2px 12px;font-size:1rem}
+  .mis-capturas small{display:block;color:var(--muted);font-weight:600;font-size:.8rem}
+  .reg-rol{background:var(--foam);color:var(--turq-deep);border-radius:12px;padding:10px 12px;font-weight:700;font-size:.9rem;margin:-4px 0 14px;text-align:center}
+  .inv-box{background:var(--foam);border-radius:14px;padding:12px;margin:10px 0 14px}
+  .inv-box input{width:100%;font-family:'Space Mono',monospace;font-size:.75rem;padding:9px;border-radius:10px;border:2px solid #fff;background:#fff}
+  .inv-box .row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .inv-box .row .btn{flex:1;min-width:120px}
+  .crow select{font:inherit;font-weight:700;font-size:.82rem;border:2px solid var(--foam);border-radius:10px;padding:6px;background:#fff;color:var(--ink);max-width:140px}
+  .crow.off{opacity:.55}
+  .st.off{background:#fdeeee;color:var(--coral)}
+  @media (max-width:600px){ body:not(.n-consulta) .tools{display:none} body:not(.n-consulta) .mis-capturas{margin-top:24px} }
+  @media (max-width:560px){ #usersList .crow{flex-wrap:wrap} #usersList .crow .ci{flex:1 1 60%} #usersList .crow .acts{width:100%;justify-content:flex-end} }
   .adm-chip{background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:8px 14px;font-weight:800;font-size:.82rem;white-space:nowrap}
   .adm-chip:hover{background:rgba(255,255,255,.26)}
   .user .who{background:none;color:#fff;padding:0 2px;font-weight:700;font-size:.9rem;text-decoration:underline dotted rgba(255,255,255,.6);text-underline-offset:4px}
@@ -580,8 +594,15 @@
         </button>
       </div>
     </div>
+    <div class="reg-rol" id="regRol" hidden></div>
+    <div class="lf" id="lp2Box" hidden>
+      <label for="lp2">Repite la contraseña</label>
+      <div class="inp"><input id="lp2" type="password" autocomplete="new-password"></div>
+    </div>
+    <p class="hint" id="regHint" hidden>Elige tu usuario (3 a 20 letras o números, sin espacios) y una contraseña de al menos 10 caracteres con letras y números.</p>
     <div class="login-err" id="loginErr"></div>
     <button class="btn btn-main" id="loginBtn" type="submit">Entrar</button>
+    <button class="btn btn-soft" id="regSalir" type="button" hidden onclick="salirRegistro()" style="margin-top:8px">Ya tengo usuario: iniciar sesión</button>
   </form>
   <div class="inst-card" id="instLogin" hidden>
     <img src="icon-192.png" alt="">
@@ -606,7 +627,7 @@
           <img class="brand-logo" src="logo.png" alt="">
           <div><div>Registro de Socios</div><small>Sindicato de Taxistas · Lázaro Cárdenas del Río</small></div>
         </div>
-        <div class="bar-right"><button class="install-chip" id="instTop" hidden onclick="instalarApp()" aria-label="Instalar app"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span>Instalar app</span></button><button class="adm-chip" id="admBtn" hidden onclick="abrirAdmin()" aria-label="Administrar">⚙<span> Administrar</span></button><div class="user"><button class="who" id="who" onclick="abrirCuenta()" title="Mi cuenta"></button><button onclick="logout()">Salir</button></div></div>
+        <div class="bar-right"><button class="install-chip" id="instTop" hidden onclick="instalarApp()" aria-label="Instalar app"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span>Instalar app</span></button><button class="adm-chip" id="admBtn" hidden onclick="abrirAdmin()" aria-label="Administrar">⚙<span> Administrar</span></button><div class="user"><span class="rol-chip" id="rolChip"></span><button class="who" id="who" onclick="abrirCuenta()" title="Mi cuenta"></button><button onclick="logout()">Salir</button></div></div>
       </div>
       <div class="hero">
         <div>
@@ -614,9 +635,9 @@
           <h2 id="greet">Hola,<br><em>bienvenido</em></h2>
           <p class="quote" id="quote"></p>
         </div>
-        <div class="count"><b id="count">—</b><span id="countLbl">socios</span></div>
+        <div class="count solo-consulta"><b id="count">—</b><span id="countLbl">socios</span></div>
       </div>
-      <div class="stats" id="stats"></div>
+      <div class="stats solo-consulta" id="stats"></div>
     </div>
     <div class="top-waves" aria-hidden="true">
       <svg class="w1" viewBox="0 0 1440 64" preserveAspectRatio="none"><path fill="#fff" d="M0 20c120 22 240 22 360 0s240-22 360 0 240 22 360 0 240-22 360 0V64H0z"/></svg>
@@ -627,7 +648,7 @@
 
   <main class="wrap">
     <div class="tools">
-      <label class="search">
+      <label class="search solo-consulta">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input id="q" type="search" placeholder="Nombre, número, concesión o CURP…" autocomplete="off">
       </label>
@@ -805,44 +826,32 @@
     <h2>Administrar</h2>
     <p class="sub">Solo los administradores ven esta sección.</p>
     <div class="tabs">
-      <button class="tab on" id="tabBtnCampos" onclick="verTab('campos')">Campos del registro</button>
-      <button class="tab" id="tabBtnUsuarios" onclick="verTab('usuarios')">Usuarios</button>
+      <button class="tab on" id="tabBtnEquipo" onclick="verTab('equipo')">Equipo</button>
       <button class="tab" id="tabBtnBitacora" onclick="verTab('bitacora')">Bitácora</button>
     </div>
 
-    <div id="tab-campos">
-      <details class="fijos">
-        <summary>Campos fijos <small>(no se pueden quitar)</small></summary>
-        <div class="fijos-list">
-          <span>N.º de socio</span><span>Concesión</span><span>Nombre</span><span>Teléfono</span><span>Fecha de nacimiento</span><span>CURP</span><span>Clave de elector</span><span>Dirección</span><span>INE (frente y reverso)</span><span>Foto del gafete</span>
-        </div>
-        <p class="hint">Estos campos los usa la lectura de la INE y las validaciones, por eso siempre están.</p>
-      </details>
-      <div class="adm-head"><b>Campos personalizados</b><button class="btn btn-turq sm" onclick="editarCampo(null)">＋ Agregar</button></div>
-      <div id="camposList"></div>
-      <div class="editor-card" id="campoEd" hidden>
-        <b id="campoEdT">Nuevo campo</b>
-        <div class="lf"><label for="ce_etq">Nombre del campo</label><div class="inp"><input id="ce_etq" maxlength="40" placeholder="Ej. Teléfono, Tipo de sangre, Marca del taxi"></div></div>
-        <div class="row2 keep">
-          <div class="lf"><label for="ce_tipo">Tipo</label><div class="inp"><select id="ce_tipo" onchange="$('ce_opsBox').hidden = this.value !== 'lista'"><option value="texto">Texto</option><option value="numero">Número</option><option value="fecha">Fecha</option><option value="sino">Sí / No</option><option value="lista">Lista de opciones</option></select></div></div>
-          <div class="lf"><label>Obligatorio</label><label class="switch"><input type="checkbox" id="ce_obl"><span></span><em>Debe llenarse</em></label></div>
-        </div>
-        <div class="lf" id="ce_opsBox" hidden><label for="ce_ops">Opciones <small>(una por línea)</small></label><div class="inp"><textarea class="ta" id="ce_ops" rows="4" placeholder="Opción 1&#10;Opción 2&#10;Opción 3"></textarea></div></div>
-        <div class="sheet-actions"><button class="btn btn-soft" onclick="$('campoEd').hidden = true">Cancelar</button><button class="btn btn-main" id="ce_save" onclick="guardarCampo()">Guardar campo</button></div>
+    <div id="tab-equipo">
+      <div class="adm-head"><b>Invitar a alguien</b></div>
+      <p class="hint">Se crea un link de <b>un solo uso</b> que vence en <b><span id="invHoras">24</span> horas</b>. La persona lo abre, elige su usuario y contraseña, y entra con el rol que elijas.</p>
+      <div class="row2 keep">
+        <div class="lf"><label for="invRol">Rol</label><div class="inp"><select id="invRol"></select></div></div>
+        <div class="lf"><label>&nbsp;</label><button class="btn btn-turq" id="invBtn" type="button" onclick="crearInvitacion()">Crear invitación</button></div>
       </div>
-    </div>
+      <div class="inv-box" id="invRes" hidden>
+        <b id="invResT">Invitación lista</b>
+        <input id="invLink" readonly onclick="this.select()">
+        <div class="row"><button class="btn btn-soft" type="button" onclick="copiarInvitacion()">📋 Copiar link</button><button class="btn btn-main" type="button" onclick="whatsInvitacion()">💬 Enviar por WhatsApp</button></div>
+      </div>
+      <div id="invList"></div>
 
-    <div id="tab-usuarios" hidden>
-      <div class="adm-head"><b>Usuarios con acceso</b><button class="btn btn-turq sm" onclick="editarUsuario(null)">＋ Agregar</button></div>
-      <p class="hint"><b>Administrador:</b> hace todo. <b>Capturista:</b> registra y edita socios, pero no puede eliminarlos ni entrar a esta sección.</p>
+      <div class="adm-head" style="margin-top:14px"><b>Personas con acceso</b></div>
+      <p class="hint" id="rolesHint"></p>
       <div id="usersList"><div class="loader"><i></i><i></i><i></i></div></div>
       <div class="editor-card" id="userEd" hidden>
-        <b id="userEdT">Nuevo usuario</b>
-        <div class="lf"><label for="ue_user">Usuario</label><div class="inp"><input id="ue_user" maxlength="20" autocapitalize="none" spellcheck="false" placeholder="Ej. maria"></div></div>
-        <div class="lf"><label for="ue_pass" id="ue_passL">Contraseña</label><div class="inp"><input id="ue_pass" type="password" autocomplete="new-password" placeholder="Mínimo 10, con letras y números"><button type="button" onclick="const p=$('ue_pass');p.type=p.type==='password'?'text':'password'">👁</button></div></div>
-        <p class="hint">La contraseña que pongas aquí es temporal: la persona tendrá que cambiarla la primera vez que entre.</p>
-        <div class="lf"><label for="ue_rol">Rol</label><div class="inp"><select id="ue_rol"><option value="admin">Administrador</option><option value="capturista">Capturista</option></select></div></div>
-        <div class="sheet-actions"><button class="btn btn-soft" onclick="$('userEd').hidden = true">Cancelar</button><button class="btn btn-main" id="ue_save" onclick="guardarUsuario()">Guardar usuario</button></div>
+        <b id="userEdT">Restablecer contraseña</b>
+        <div class="lf"><label for="ue_pass">Contraseña temporal</label><div class="inp"><input id="ue_pass" type="password" autocomplete="new-password" placeholder="Mínimo 10, con letras y números"><button type="button" onclick="const p=$('ue_pass');p.type=p.type==='password'?'text':'password'">👁</button></div></div>
+        <p class="hint">Dásela a la persona en privado. Al entrar, la app le pedirá crear una propia.</p>
+        <div class="sheet-actions"><button class="btn btn-soft" type="button" onclick="$('userEd').hidden = true">Cancelar</button><button class="btn btn-main" type="button" id="ue_save" onclick="guardarRestablecer()">Guardar</button></div>
       </div>
     </div>
 
@@ -908,7 +917,7 @@ async function handle(res) {
   let j;
   try { j = await res.json(); } catch { throw new Error('El servidor no respondió bien. Revisa la implementación de Apps Script.'); }
   if (!j.ok) {
-    const e = new Error(j.error || 'Error'); e.auth = !!j.auth; e.ocrOff = !!j.ocrOff; e.cambio = !!j.cambio;
+    const e = new Error(j.error || 'Error'); e.auth = !!j.auth; e.ocrOff = !!j.ocrOff; e.cambio = !!j.cambio; e.ocrLimite = !!j.ocrLimite;
     if (e.cambio) pedirCambioClave();
     throw e;
   }
@@ -948,7 +957,11 @@ const demo = {
   campos() { try { return JSON.parse(store.get('campos_demo') || '[]'); } catch { return []; } },
   quien() { const u = this.users()[session.user]; if (!u) { const e = new Error('Tu sesión terminó. Vuelve a entrar.'); e.auth = true; throw e; } return { user: session.user, rol: u.rol }; },
   lista() { const u = this.users(); return Object.keys(u).sort().map(k => ({ user: k, rol: u[k].rol })); },
-  list() { const w = this.quien(); return { ok: true, data: this.all().map(s => this.pub(s)), campos: this.campos(), user: w.user, rol: w.rol }; },
+  list() {
+    const w = this.quien(), cols = ['id', 'numero', 'nombre', 'concesion', 'curp', 'telefono', 'colonia', 'ineEstado', 'creado', 'creadoPor', 'actualizado', 'ine', 'foto', 'falta'];
+    const filas = this.all().map(s => { const p = this.pub(s); const o = { ...p, ine: (p.ineFrente ? 1 : 0) + (p.ineReverso ? 2 : 0), foto: p.fotoThumb ? 1 : 0, falta: faltantes({ ...p, falta: undefined }).join('|') }; return cols.map(c => o[c] ?? ''); });
+    return { ok: true, cols, filas, user: w.user, rol: w.rol };
+  },
   async post(action, { id, data, user, pass, lado, estado, campos, original, rol, actual, nueva }) {
     await new Promise(r => setTimeout(r, 350));
     if (action === 'login') {
@@ -1000,6 +1013,8 @@ const demo = {
     }
     const all = this.all(), now = new Date().toISOString();
     const s0 = all.find(x => x.id === id);
+    if (action === 'socio') return { ok: true, socio: this.pub(s0) };
+    if (action === 'fotos') { const f = {}; this.all().forEach(x => { if (x.fotoThumb && arguments[1].ids.includes(x.id)) f[x.id] = x.fotoThumb; }); return { ok: true, fotos: f }; }
     if (action === 'archivo') { await new Promise(r => setTimeout(r, 900)); return { ok: true, imagen: lado === 'reverso' ? s0.ineReversoData : s0.ineFrenteData }; }
     if (action === 'ineMini') {
       const faltan = []; if (s0.ineFrenteData && !s0.ineFrenteMini) faltan.push('frente'); if (s0.ineReversoData && !s0.ineReversoMini) faltan.push('reverso');
@@ -1048,7 +1063,10 @@ function politicaClave(user, pass) {
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 const fold = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[\s-]/g, '');
 const initials = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
-const photoSrc = s => s.fotoThumb || (s.fotoId ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(s.fotoId)}&sz=w400` : '');
+// Fotos del gafete: se piden aparte, solo para las tarjetas que están en pantalla, y se guardan en memoria
+const FOTOS = {};
+const photoSrc = s => FOTOS[s.id] || s.fotoThumb || (s.fotoId ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(s.fotoId)}&sz=w400` : '');
+const tieneFoto = s => !!(s.foto || photoSrc(s));
 const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 
 function edad(f) {
@@ -1094,6 +1112,7 @@ function componerDireccion(d) {
   return `${d.calle} ${d.numExt || ''}${d.numInt ? ' Int. ' + d.numInt : ''}, Col. ${d.colonia || ''}, C.P. ${d.cp || ''}, ${d.municipio || ''}, ${d.estado || ''}`;
 }
 function faltantes(s) {
+  if (s.falta !== undefined) return s.falta ? String(s.falta).split('|') : [];   // lista ligera: lo calcula el servidor
   const f = [];
   if (soloTel(s.telefono).length !== 10) f.push('teléfono');
   if (!s.nacimiento) f.push('fecha de nacimiento');
@@ -1121,10 +1140,26 @@ function valorExtra(c, v) {
   if (c.tipo === 'fecha') return fechaCorta(v);
   return v;
 }
+/* ================= ROLES ================= */
+// El servidor revisa los permisos en cada acción; aquí solo se esconde lo que cada rol no puede usar
+const ROLES = ['capturista', 'consulta', 'supervisor', 'admin', 'propietario'];
+const NOMBRE_ROL = { capturista: 'Capturista', consulta: 'Consulta', supervisor: 'Supervisor', admin: 'Administrador', propietario: 'Propietario' };
+const DESC_ROL = {
+  capturista: 'da de alta socios; ve y corrige solo lo que capturó en las últimas 24 h',
+  consulta: 'además ve todo el padrón (sin INE)',
+  supervisor: 'además edita cualquier socio y ve/verifica INE',
+  admin: 'además elimina socios, ve la bitácora e invita gente',
+  propietario: 'además nombra y quita administradores'
+};
+let HORAS_CORR = 24;
+const nivel = r => ROLES.indexOf(r) + 1;
+const tengo = r => nivel(session.rol) >= nivel(r);
+const suyoReciente = s => !!s.creadoPor && s.creadoPor === session.user && Date.now() - new Date(s.creado).getTime() < HORAS_CORR * 3600e3;
+const puedoEditar = s => tengo('supervisor') || suyoReciente(s);
 function aplicarRol() {
-  const admin = session.rol === 'admin';
-  document.body.classList.toggle('es-capturista', !admin);
-  $('admBtn').hidden = !admin;
+  ['consulta', 'supervisor', 'admin', 'propietario'].forEach(r => document.body.classList.toggle('n-' + r, tengo(r)));
+  $('admBtn').hidden = !tengo('admin');
+  $('rolChip').textContent = NOMBRE_ROL[session.rol] || '';
 }
 let socios = [];
 let filtro = 'todos';
@@ -1177,18 +1212,19 @@ $('loginForm').addEventListener('submit', async e => {
   $('loginErr').textContent = '';
   btn.disabled = true; btn.textContent = 'Verificando…';
   try {
-    const r = await api.post('login', { user: $('lu').value.trim(), pass: $('lp').value });
+    const r = invCodigo ? await registrarConInvitacion() : await api.post('login', { user: $('lu').value.trim(), pass: $('lp').value });
+    if (!r) return;
     session = { token: r.token, user: r.user };
     store.set('socios_token', r.token); store.set('socios_user', r.user); store.set('socios_rol', r.rol || '');
     session.rol = r.rol || '';
-    $('lp').value = '';
+    $('lp').value = ''; $('lp2').value = '';
     showApp();
     if (r.debeCambiar) pedirCambioClave();
   } catch (err) {
     $('loginErr').textContent = err.message;
     const b = document.querySelector('.badge');
     b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
-  } finally { btn.disabled = false; btn.textContent = 'Entrar'; }
+  } finally { btn.disabled = false; btn.textContent = invCodigo ? 'Crear mi acceso' : 'Entrar'; }
 });
 $('eye').addEventListener('click', () => { const p = $('lp'); p.type = p.type === 'password' ? 'text' : 'password'; });
 
@@ -1197,7 +1233,7 @@ const FILTROS = {
   todos:      { label: 'Todos',              test: () => true },
   ineRevisar: { label: 'INE por revisar',    test: s => s.ineEstado === 'revisar' },
   sinIne:     { label: 'Sin INE',            test: s => !s.ineFrente && !s.ineReverso },
-  sinFoto:    { label: 'Sin foto',           test: s => !photoSrc(s) },
+  sinFoto:    { label: 'Sin foto',           test: s => !tieneFoto(s) },
   incompletos:{ label: 'Datos incompletos',  test: s => faltantes(s).length > 0 }
 };
 const VACIOS = {
@@ -1208,12 +1244,65 @@ const VACIOS = {
 };
 function setFiltro(f) { filtro = f; render(); }
 
+// Convierte un renglón de la lista ligera en objeto
+function deLista(cols, f) {
+  const o = {}; cols.forEach((c, i) => o[c] = f[i] ?? '');
+  o.ineFrente = !!(o.ine & 1); o.ineReverso = !!(o.ine & 2); o.foto = o.foto === 1;
+  return o;
+}
+// Convierte una ficha completa en renglón de lista (después de guardar, sin recargar todo)
+function aLista(full) {
+  const o = { ...full, falta: undefined };
+  o.falta = faltantes(o).join('|'); o.foto = !!full.fotoThumb;
+  ['calle', 'numExt', 'numInt', 'cp', 'municipio', 'estado', 'nacimiento', 'claveElector', 'direccion', 'fotoThumb', 'extras'].forEach(k => delete o[k]);
+  return o;
+}
+// Ficha completa bajo demanda (se guarda en memoria mientras no cambie)
+const FULL = {};
+async function completo(id) {
+  const c = socios.find(x => x.id === id);
+  if (FULL[id] && (!c || FULL[id].actualizado === c.actualizado)) return FULL[id];
+  const r = await api.post('socio', { id });
+  FULL[id] = r.socio;
+  if (r.socio.fotoThumb) FOTOS[id] = r.socio.fotoThumb;
+  return r.socio;
+}
+// Carga perezosa de fotos: cuando una tarjeta entra a la pantalla se piden las fotos en lotes
+let fotoObs = null, fotoCola = new Set(), fotoTimer = null;
+function observarFotos() {
+  if (fotoObs) fotoObs.disconnect();
+  if (!('IntersectionObserver' in window)) return;
+  fotoObs = new IntersectionObserver(es => {
+    es.forEach(e => { if (e.isIntersecting) { fotoCola.add(e.target.dataset.fid); fotoObs.unobserve(e.target); } });
+    clearTimeout(fotoTimer); fotoTimer = setTimeout(pedirFotos, 120);
+  }, { rootMargin: '300px' });
+  document.querySelectorAll('[data-fid]').forEach(el => fotoObs.observe(el));
+}
+async function pedirFotos() {
+  const ids = [...fotoCola].filter(id => !FOTOS[id]).slice(0, 30);
+  ids.forEach(id => fotoCola.delete(id));
+  if (!ids.length) return;
+  try {
+    const r = await api.post('fotos', { ids });
+    Object.entries(r.fotos || {}).forEach(([id, src]) => { if (IMG_OK.test(src)) FOTOS[id] = src; });
+    ids.forEach(id => document.querySelectorAll(`[data-fid="${CSS.escape(id)}"]`).forEach(el => ponerFoto(el, id)));
+  } catch {}
+  if (fotoCola.size) pedirFotos();
+}
+function ponerFoto(el, id) {
+  const src = FOTOS[id]; if (!src || el.querySelector('img')) return;
+  const im = new Image(); im.src = src; im.alt = ''; im.loading = 'lazy';
+  el.appendChild(im); el.classList.add('clickable'); el.removeAttribute('data-fid');
+  el.onclick = e => { e.stopPropagation(); zoom(src); };
+}
+
 async function load() {
   $('list').innerHTML = '<div class="loader"><i></i><i></i><i></i></div>';
   try {
     const r = await api.list();
-    socios = r.data || [];
-    CAMPOS = r.campos || [];
+    socios = (r.filas || []).map(f => deLista(r.cols, f));
+    CAMPOS = [];
+    if (r.horasCorreccion) HORAS_CORR = r.horasCorreccion;
     if (r.rol) { session.rol = r.rol; store.set('socios_rol', r.rol); }
     aplicarRol();
     // Si la hoja quitó el cero inicial del C.P. (2160 → 02160), se recupera
@@ -1228,6 +1317,7 @@ async function load() {
 
 function avatar(s, cls = 'photo', extra = '') {
   const src = photoSrc(s);
+  if (!src && s.foto) extra += ` data-fid="${esc(s.id)}"`;   // la foto llega después (carga perezosa)
   return `<div class="${cls}${src ? ' clickable' : ''}" ${extra} ${src ? `onclick="event.stopPropagation();zoom(this.querySelector('img')?.src)"` : ''}>
     ${esc(initials(s.nombre))}${src ? `<img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</div>`;
 }
@@ -1247,6 +1337,11 @@ function render() {
   $('stats').innerHTML = Object.entries(FILTROS).map(([k, f]) =>
     `<button class="chip${k === filtro ? ' on' : ''}" onclick="setFiltro('${k}')">${f.label} <b>${socios.filter(f.test).length}</b></button>`).join('');
 
+  const cabecera = tengo('consulta') ? '' : `<div class="mis-capturas">Mis capturas recientes<small>Aquí ves los socios que registraste en las últimas ${HORAS_CORR} horas y puedes corregirlos.</small></div>`;
+  if (!tengo('consulta') && !items.length) {
+    $('list').innerHTML = cabecera + `<div class="empty"><h3>Aún no has capturado socios</h3><p>Toca <b>Nuevo socio</b> para registrar el primero.</p></div>`;
+    return;
+  }
   if (!items.length) {
     $('list').innerHTML = q
       ? `<div class="empty"><h3>Nadie por aquí</h3><p>No hay socios que coincidan con “${esc($('q').value)}”.</p></div>`
@@ -1258,7 +1353,13 @@ function render() {
     return;
   }
 
-  $('list').innerHTML = '<div class="grid">' + items.map((s, i) => {
+  // Con miles de socios se pintan por partes: 60 tarjetas y más conforme se baja (la búsqueda sigue usando todos)
+  listaActual = items; pintadas = 0;
+  $('list').innerHTML = cabecera + '<div class="grid" id="grid"></div><div id="mas" style="height:1px"></div>';
+  pintarMas();
+}
+let listaActual = [], pintadas = 0, masObs = null;
+function tarjeta(s, i) {
     return `
     <article class="card" style="animation-delay:${Math.min(i, 12) * 35}ms" onclick="openDetail('${esc(s.id)}')">
       <div class="band"><i class="band-ck checker"></i><span class="tag">SOCIO</span><span class="num"><i>N.º </i><u>#</u>${esc(s.numero)}</span></div>
@@ -1270,24 +1371,47 @@ function render() {
           : `<div class="plate none"><b>Sin concesión</b></div>`}
         <div class="meta-row">${ineChip(s)}${FILTROS.incompletos.test(s) ? `<span class="st warn" title="Falta: ${esc(faltantes(s).join(', '))}">Falta: ${esc(faltantes(s)[0])}${faltantes(s).length > 1 ? ' +' + (faltantes(s).length - 1) : ''}</span>` : ''}</div>
       </div>
-      <div class="card-actions">
-        <button onclick="event.stopPropagation();openForm('${esc(s.id)}')" aria-label="Editar">
+      ${puedoEditar(s) || tengo('admin') ? `<div class="card-actions">
+        ${puedoEditar(s) ? `<button onclick="event.stopPropagation();openForm('${esc(s.id)}')" aria-label="Editar">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span>Editar</span>
-        </button>
+        </button>` : ''}
         <button class="solo-admin" onclick="event.stopPropagation();askDelete('${esc(s.id)}')" aria-label="Eliminar">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Eliminar</span>
         </button>
-      </div>
+      </div>` : ''}
     </article>`;
-  }).join('') + '</div>';
+}
+function pintarMas() {
+  const grid = $('grid'); if (!grid) return;
+  const lote = listaActual.slice(pintadas, pintadas + 60);
+  grid.insertAdjacentHTML('beforeend', lote.map((s, i) => tarjeta(s, i)).join(''));
+  pintadas += lote.length;
+  observarFotos();
+  if (masObs) masObs.disconnect();
+  if (pintadas < listaActual.length && 'IntersectionObserver' in window) {
+    masObs = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) pintarMas(); }, { rootMargin: '600px' });
+    masObs.observe($('mas'));
+  } else if (pintadas < listaActual.length) pintarMas();
 }
 
 /* ================= DETALLE ================= */
 const ineCache = {};
-function openDetail(id) {
-  const s = socios.find(x => x.id === id); if (!s) return;
+// La ficha se abre al instante con lo que ya está en la lista; el resto (dirección, fecha, INE) llega enseguida
+async function openDetail(id) {
+  const c = socios.find(x => x.id === id); if (!c) return;
+  const fresco = FULL[id] && FULL[id].actualizado === c.actualizado;
+  pintarDetalle(fresco ? FULL[id] : c, !fresco);
+  openOv('detOv');
+  if (fresco) return;
+  let s;
+  try { s = await completo(id); }
+  catch (err) { if (err.auth) { closeOv('detOv'); return logout(err.message); } toast(err.message, true); return; }
+  if ($('detOv').classList.contains('open') && $('det').dataset.id === id) pintarDetalle(s, false);
+}
+function pintarDetalle(s, parcial) {
+  $('det').dataset.id = s.id;
   const e = edad(s.nacimiento);
-  const fila = (t, v, cls = '') => `<div><dt>${t}</dt><dd class="${cls}">${v ? esc(v) : '<span style="color:var(--muted);font-weight:500">—</span>'}</dd></div>`;
+  const fila = (t, v, cls = '') => `<div><dt>${t}</dt><dd class="${cls}">${v ? esc(v) : `<span style="color:var(--muted);font-weight:500">${parcial ? 'Cargando…' : '—'}</span>`}</dd></div>`;
   $('det').innerHTML = `
     <div class="grab"></div>
     <div class="det-head">
@@ -1301,23 +1425,22 @@ function openDetail(id) {
       ${(() => { const t = soloTel(s.telefono); return `<div><dt>Teléfono</dt><dd>${t ? `<span class="mono">${esc(telBonito(t))}</span><div class="tel-acts"><a href="tel:+52${t}">📞 Llamar</a><a class="wa" href="https://wa.me/52${t}" target="_blank" rel="noopener">💬 WhatsApp</a></div>` : '<span style="color:var(--muted);font-weight:500">—</span>'}</dd></div>`; })()}
       ${fila('Fecha de nacimiento', fechaCorta(s.nacimiento))}
       ${fila('Edad', e !== null ? e + ' años' : '')}
-      ${fila('Dirección', componerDireccion(s))}
+      ${fila('Dirección', parcial ? '' : componerDireccion(s))}
       ${fila('CURP', s.curp, 'mono')}
       ${fila('Clave elector', s.claveElector, 'mono')}
-      ${(() => { const x = extrasDe(s); return CAMPOS.map(c => fila(esc(c.etiqueta), valorExtra(c, x[c.id]))).join(''); })()}
+      ${tengo('consulta') && s.creadoPor ? fila('Capturado por', s.creadoPor) : ''}
     </dl>
-    <div class="ine-view">
+    ${puedoEditar(s) ? `<div class="ine-view">
       <figure><figcaption>INE · frente</figcaption><div class="box" id="iv-frente">${s.ineFrente ? 'Cargando…' : 'Sin imagen'}</div></figure>
       <figure><figcaption>INE · reverso</figcaption><div class="box" id="iv-reverso">${s.ineReverso ? 'Cargando…' : 'Sin imagen'}</div></figure>
     </div>
-    <div class="lock-note"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Las imágenes de la INE se guardan en una carpeta privada.</div>
-    ${s.ineEstado === 'revisar' && s.ineFrente && s.ineReverso ? `<button class="btn btn-turq verify" id="verifyBtn" onclick="verificarIne('${esc(s.id)}')">✓ Revisé la INE: marcar como verificada</button>` : ''}
+    <div class="lock-note"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Las imágenes de la INE se guardan en una carpeta privada.</div>` : `<div class="lock-note"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>La INE solo la ven supervisores y administradores.</div>`}
+    ${tengo('supervisor') && s.ineEstado === 'revisar' && s.ineFrente && s.ineReverso ? `<button class="btn btn-turq verify" id="verifyBtn" onclick="verificarIne('${esc(s.id)}')">✓ Revisé la INE: marcar como verificada</button>` : ''}
     <div class="sheet-actions">
       <button class="btn btn-soft solo-admin" onclick="closeOv('detOv');askDelete('${esc(s.id)}')" style="color:var(--coral)">Eliminar</button>
-      <button class="btn btn-main" onclick="closeOv('detOv');openForm('${esc(s.id)}')">Editar</button>
+      ${puedoEditar(s) ? `<button class="btn btn-main" onclick="closeOv('detOv');openForm('${esc(s.id)}')">Editar</button>` : `<button class="btn btn-soft" onclick="closeOv('detOv')">Cerrar</button>`}
     </div>`;
-  openOv('detOv');
-  cargarIne(s);
+  if (!parcial && puedoEditar(s)) cargarIne(s);
 }
 
 /* ---------- INE en la ficha: carga rápida ----------
@@ -1366,6 +1489,16 @@ async function ampliarIne(s, lado, mini) {
   } catch {}
 }
 // Copia ligera de la INE (cabe en una celda de la hoja: < 46 000 caracteres)
+// INE completa con tope de tamaño (~400 KB): suficiente para leerla bien sin llenar el Drive
+const TOPE_INE = 560000;   // caracteres en base64 ≈ 410 KB
+function jpegLimitado(canvas) {
+  let d = canvas.toDataURL('image/jpeg', 0.85);
+  for (const [w, q] of [[0, 0.75], [1600, 0.72], [1400, 0.68], [1200, 0.65], [1000, 0.6]]) {
+    if (d.length <= TOPE_INE) break;
+    d = (w && canvas.width > w ? toCanvas(canvas, w) : canvas).toDataURL('image/jpeg', q);
+  }
+  return d;
+}
 function miniDe(src) {
   let m = toJpeg(src, 620, 0.62);
   if (m.length > 46000) m = toJpeg(src, 520, 0.55);
@@ -1376,7 +1509,7 @@ async function verificarIne(id) {
   const b = $('verifyBtn'); b.disabled = true; b.textContent = 'Guardando…';
   try {
     await api.post('estadoIne', { id, estado: 'ok' });
-    const s = socios.find(x => x.id === id); s.ineEstado = 'ok';
+    const s = socios.find(x => x.id === id); s.ineEstado = 'ok'; delete FULL[id];
     toast('✓ INE verificada'); render(); openDetail(id);
   } catch (err) { if (err.auth) return logout(err.message); toast(err.message, true); b.disabled = false; }
 }
@@ -1406,9 +1539,16 @@ function setSlot(lado, { img, cls = '', st = 'Pendiente', stCls = '' } = {}) {
 }
 function showMsg(cls, html) { const m = $('ineMsg'); m.className = 'ine-msg ' + cls; m.innerHTML = html; m.hidden = !html; }
 
-function openForm(id = null) {
+async function openForm(id = null) {
+  let s = null;
+  if (id) {
+    const s0 = socios.find(x => x.id === id);
+    if (s0 && !puedoEditar(s0)) return toast('No tienes permiso para editar este registro', true);
+    if (!(FULL[id] && FULL[id].actualizado === s0?.actualizado)) toast('Abriendo ficha…');
+    try { s = await completo(id); }
+    catch (err) { if (err.auth) return logout(err.message); return toast(err.message, true); }
+  }
   editingId = id; newPhoto = null; removePhoto = false;
-  const s = id ? socios.find(x => x.id === id) : null;
   $('formTitle').textContent = s ? 'Editar socio' : 'Nuevo socio';
   $('formSub').textContent = s ? `Actualiza los datos de ${s.nombre.split(' ')[0]}` : 'Empieza escaneando su INE';
   $('f_numero').value = s ? s.numero : nextNumber();
@@ -2023,7 +2163,7 @@ async function procesarIne(lado, canvas0, srcWidth) {
   const vertical = canvas0.height > canvas0.width;
   const giros = vertical ? [90, 270] : [0, 180];
   let canvas = rotar(canvas0, giros[0]);
-  let data = canvas.toDataURL('image/jpeg', 0.85);
+  let data = jpegLimitado(canvas);
   const local = calidad(canvas, vertical && srcWidth ? Math.round(srcWidth * canvas0.height / canvas0.width) : srcWidth);
   ine[lado] = { ...ine[lado], data, mini: miniDe(canvas), local, estado: null };
   setSlot(lado, { img: data, cls: 'has reading', st: 'Leyendo…', stCls: 'info' });
@@ -2032,25 +2172,27 @@ async function procesarIne(lado, canvas0, srcWidth) {
   let texto = null, ocrOff = false, girada = vertical, best = null, falla = null;
   for (let i = 0; i < giros.length; i++) {
     const c = i === 0 ? canvas : rotar(canvas0, giros[i]);
-    const d = i === 0 ? data : c.toDataURL('image/jpeg', 0.85);
+    const d = i === 0 ? data : jpegLimitado(c);
     if (i > 0) { setSlot(lado, { img: d, cls: 'has reading', st: 'Girando…', stCls: 'info' }); showMsg('info', `<b class="t">Probando con la imagen girada…</b>La credencial parecía estar de cabeza o de lado.`); }
     let t = '';
     try { t = (await api.post('leerIne', { imagen: d })).texto || ''; }
     catch (err) {
       if (err.auth) { closeOv('formOv'); return logout(err.message); }
       if (err.ocrOff) { ocrOff = true; break; }
+      if (err.ocrLimite) { falla = err; break; }
       falla = err; break;          // error del servidor: no es culpa de la imagen
     }
     const fr = leerFrente(t), rv = leerReverso(t);
     const score = Math.max(fr.score, rv.score);
     if (!best || score > best.score) best = { c, d, t, score, giro: giros[i] };
     const propio = lado === 'frente' ? fr : rv;
-    if (propio.estado === 'ok' || score >= 3) break;   // ya se lee bien: no hace falta girar más
+    if (propio.estado === 'ok' || score >= 1) break;   // ya se reconoce la credencial: no se gasta otra lectura girándola
   }
   if (falla) {
     ine[lado].estado = 'sinLeer';
     setSlot(lado, { img: data, cls: 'has warn', st: 'Sin leer', stCls: 'warn' });
     const viejo = /acci[oó]n no v[aá]lida/i.test(falla.message);
+    if (falla.ocrLimite) return showMsg('warn', `<b class="t">⚠ Límite diario de lectura automática</b>${esc(falla.message)}`);
     return showMsg('warn', `<b class="t">⚠ El servidor no pudo leer la INE</b>${viejo
       ? 'El servidor todavía tiene la <b>versión anterior</b> del código. En Apps Script: <b>Implementar → Administrar implementaciones → ✏️ → Nueva versión → Implementar</b>.'
       : 'Respuesta del servidor: <b>' + esc(falla.message) + '</b>'}<br>La imagen sí se guardará; puedes capturar los datos a mano.`);
@@ -2205,7 +2347,7 @@ $('form').addEventListener('submit', async e => {
   const errX = validarExtras();
   if (errX) { toast(errX, true); return; }
   data.extras = leerExtras();
-  const prev = editingId ? socios.find(x => x.id === editingId) : null;
+  const prev = editingId ? (FULL[editingId] || socios.find(x => x.id === editingId)) : null;
   const est = estadoIneFinal(prev?.ineEstado);
   if (est !== undefined) data.ineEstado = est;
   if (ine.frente.data) { data.ineFrente = ine.frente.data; data.ineFrenteMini = ine.frente.mini; }
@@ -2216,10 +2358,18 @@ $('form').addEventListener('submit', async e => {
   const btn = $('saveBtn');
   btn.disabled = true; btn.textContent = (data.ineFrente || data.ineReverso) ? 'Subiendo INE…' : 'Guardando…';
   try {
-    await api.post(editingId ? 'update' : 'create', { id: editingId, data });
+    const res = await api.post(editingId ? 'update' : 'create', { id: editingId, data });
     closeOv('formOv');
     toast(editingId ? '✓ Datos actualizados' : `✓ ¡Bienvenido, ${data.nombre.split(' ')[0]}!`);
-    await load();
+    // Se actualiza solo ese socio (no se vuelve a descargar todo el padrón)
+    try {
+      delete FULL[res.id]; delete FOTOS[res.id];
+      const full = await completo(res.id);
+      const i = socios.findIndex(x => x.id === res.id), item = aLista(full);
+      if (i >= 0) socios[i] = item; else socios.push(item);
+      socios.sort((a, b) => String(a.numero).localeCompare(String(b.numero), 'es', { numeric: true }));
+      render();
+    } catch { await load(); }
   } catch (err) {
     if (err.auth) { closeOv('formOv'); return logout(err.message); }
     toast(err.message, true);
@@ -2385,121 +2535,156 @@ function validarExtras() {
 }
 
 /* ================= ADMINISTRAR ================= */
-let USUARIOS = [], editCampo = null, editUser = null;
-function abrirAdmin() { verTab('campos'); $('campoEd').hidden = true; $('userEd').hidden = true; renderCampos(); openOv('admOv'); }
+let EQUIPO = { usuarios: [], invitaciones: [], asignables: [] }, editUser = null, ultimaInv = null;
+function abrirAdmin() { $('userEd').hidden = true; $('invRes').hidden = true; verTab('equipo'); openOv('admOv'); }
 function verTab(t) {
-  ['campos', 'usuarios', 'bitacora'].forEach(k => {
+  ['equipo', 'bitacora'].forEach(k => {
     $('tab-' + k).hidden = t !== k;
     $('tabBtn' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('on', t === k);
   });
-  if (t === 'usuarios') cargarUsuarios();
+  if (t === 'equipo') cargarEquipo();
   if (t === 'bitacora') cargarBitacora();
 }
-// Botón eliminar de dos toques: el primero pregunta, el segundo elimina
-function dosToques(btn, accion) {
+// Botón de dos toques: el primero pregunta, el segundo confirma
+function dosToques(btn, accion, txt = '🗑') {
   if (btn.classList.contains('confirm')) return accion();
-  document.querySelectorAll('.del.confirm').forEach(b => { b.classList.remove('confirm'); b.textContent = '🗑'; });
-  btn.classList.add('confirm'); btn.textContent = '¿Eliminar?';
-  setTimeout(() => { if (btn.isConnected) { btn.classList.remove('confirm'); btn.textContent = '🗑'; } }, 3500);
+  document.querySelectorAll('.del.confirm').forEach(b => { b.classList.remove('confirm'); b.textContent = b.dataset.t || '🗑'; });
+  btn.dataset.t = txt; btn.classList.add('confirm'); btn.textContent = '¿Seguro?';
+  setTimeout(() => { if (btn.isConnected) { btn.classList.remove('confirm'); btn.textContent = txt; } }, 3500);
 }
-
-function renderCampos() {
-  $('camposList').innerHTML = CAMPOS.length ? CAMPOS.map((c, i) => `
-    <div class="crow">
-      <div class="ci"><b>${esc(c.etiqueta)}</b><small>${TIPOS[c.tipo]}${c.tipo === 'lista' ? ` (${c.opciones.length})` : ''}${c.obligatorio ? ' · Obligatorio' : ' · Opcional'}</small></div>
-      <div class="acts">
-        <button onclick="moverCampo(${i},-1)" ${i === 0 ? 'disabled' : ''} aria-label="Subir">↑</button>
-        <button onclick="moverCampo(${i},1)" ${i === CAMPOS.length - 1 ? 'disabled' : ''} aria-label="Bajar">↓</button>
-        <button onclick="editarCampo(${i})" aria-label="Editar">✏️</button>
-        <button class="del" onclick="dosToques(this,()=>borrarCampo(${i}))" aria-label="Eliminar">🗑</button>
-      </div>
-    </div>`).join('') : '<div class="vacio-box">Aún no hay campos personalizados. Agrega uno para pedir más datos en el registro.</div>';
-}
-function editarCampo(i) {
-  editCampo = i;
-  const c = i === null ? { etiqueta: '', tipo: 'texto', opciones: [], obligatorio: false } : CAMPOS[i];
-  $('campoEdT').textContent = i === null ? 'Nuevo campo' : 'Editar campo';
-  $('ce_etq').value = c.etiqueta; $('ce_tipo').value = c.tipo; $('ce_obl').checked = c.obligatorio;
-  $('ce_ops').value = (c.opciones || []).join('\n'); $('ce_opsBox').hidden = c.tipo !== 'lista';
-  $('campoEd').hidden = false; $('campoEd').scrollIntoView({ behavior: 'smooth', block: 'center' });
-  setTimeout(() => $('ce_etq').focus(), 200);
-}
-async function guardarCampos(lista, msg, btn) {
-  if (btn) { btn.disabled = true; btn._t = btn.textContent; btn.textContent = 'Guardando…'; }
-  try {
-    const r = await api.post('guardarCampos', { campos: lista });
-    CAMPOS = r.campos; renderCampos(); render(); toast(msg); return true;
-  } catch (err) { if (err.auth) { closeOv('admOv'); logout(err.message); } else toast(err.message, true); return false; }
-  finally { if (btn) { btn.disabled = false; btn.textContent = btn._t; } }
-}
-async function guardarCampo() {
-  const etiqueta = $('ce_etq').value.trim().replace(/\s+/g, ' ');
-  const tipo = $('ce_tipo').value;
-  const opciones = $('ce_ops').value.split('\n').map(x => x.trim()).filter(Boolean);
-  if (!etiqueta) { toast('Escribe el nombre del campo', true); return $('ce_etq').focus(); }
-  if (/tel[eé]f/i.test(etiqueta)) return toast('El teléfono ya es un campo fijo del registro', true);
-  if (CAMPOS.some((c, i) => i !== editCampo && c.etiqueta.toLowerCase() === etiqueta.toLowerCase())) return toast('Ya existe un campo con ese nombre', true);
-  if (tipo === 'lista' && opciones.length < 2) { toast('La lista necesita al menos 2 opciones', true); return $('ce_ops').focus(); }
-  const c = { ...(editCampo !== null ? CAMPOS[editCampo] : {}), etiqueta, tipo, opciones: tipo === 'lista' ? opciones : [], obligatorio: $('ce_obl').checked };
-  const lista = [...CAMPOS];
-  if (editCampo === null) lista.push(c); else lista[editCampo] = c;
-  if (await guardarCampos(lista, editCampo === null ? `✓ Campo "${etiqueta}" agregado` : '✓ Campo actualizado', $('ce_save'))) $('campoEd').hidden = true;
-}
-function moverCampo(i, d) { const l = [...CAMPOS]; [l[i], l[i + d]] = [l[i + d], l[i]]; guardarCampos(l, '✓ Orden actualizado'); }
-function borrarCampo(i) { const n = CAMPOS[i].etiqueta; guardarCampos(CAMPOS.filter((_, j) => j !== i), `Campo "${n}" eliminado (los datos ya capturados se conservan)`); }
+function errAdmin(err) { if (err.auth) { closeOv('admOv'); return logout(err.message); } toast(err.message, true); }
 
 async function cargarBitacora() {
   $('bitList').innerHTML = '<div class="loader"><i></i><i></i><i></i></div>';
   try {
     const r = (await api.post('bitacora')).registros || [];
-    const alerta = a => ['Acceso fallido', 'Bloqueo', 'Baja de socio'].includes(a);
+    const alerta = a => ['Acceso fallido', 'Bloqueo', 'Baja de socio', 'Rescate'].includes(a);
     $('bitList').innerHTML = r.length ? r.map(x => `<div class="bit"><b class="${alerta(x.accion) ? 'warn' : ''}">${esc(x.accion)} · ${esc(x.usuario)}</b>${x.detalle ? `<span>${esc(x.detalle)}</span>` : ''}<small>${esc(new Date(x.fecha).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' }))}</small></div>`).join('')
       : '<div class="vacio-box">Todavía no hay movimientos registrados.</div>';
   } catch (err) { if (err.auth) { closeOv('admOv'); return logout(err.message); } $('bitList').innerHTML = `<div class="vacio-box">${esc(err.message)}</div>`; }
 }
-async function cargarUsuarios() {
-  try { USUARIOS = (await api.post('usuarios')).usuarios; renderUsuarios(); }
-  catch (err) { if (err.auth) { closeOv('admOv'); return logout(err.message); } $('usersList').innerHTML = `<div class="vacio-box">${esc(err.message)}</div>`; }
-}
-function renderUsuarios() {
-  $('usersList').innerHTML = USUARIOS.map(u => `
-    <div class="crow">
-      <div class="av">${esc(u.user[0].toUpperCase())}</div>
-      <div class="ci"><b>${esc(u.user)}${u.user === session.user ? ' <span class="st info">tú</span>' : ''}</b><small>${u.rol === 'admin' ? 'Administrador' : 'Capturista'}</small></div>
-      <div class="acts">
-        <button onclick="editarUsuario('${esc(u.user)}')" aria-label="Editar">✏️</button>
-        ${u.user === session.user ? '' : `<button class="del" onclick="dosToques(this,()=>borrarUsuario('${esc(u.user)}'))" aria-label="Eliminar">🗑</button>`}
-      </div>
-    </div>`).join('');
-}
-function editarUsuario(user) {
-  editUser = user;
-  const u = USUARIOS.find(x => x.user === user);
-  $('userEdT').textContent = user ? `Editar a ${user}` : 'Nuevo usuario';
-  $('ue_user').value = user || ''; $('ue_pass').value = ''; $('ue_pass').type = 'password';
-  $('ue_passL').textContent = user ? 'Nueva contraseña (déjala vacía para no cambiarla)' : 'Contraseña';
-  $('ue_rol').value = u ? u.rol : 'capturista';
-  $('userEd').hidden = false; $('userEd').scrollIntoView({ behavior: 'smooth', block: 'center' });
-  setTimeout(() => $('ue_user').focus(), 200);
-}
-async function guardarUsuario() {
-  const user = $('ue_user').value.trim().toLowerCase(), pass = $('ue_pass').value, rol = $('ue_rol').value;
-  if (!/^[a-z0-9._-]{3,20}$/.test(user)) { toast('Usuario: de 3 a 20 letras o números, sin espacios ni acentos', true); return $('ue_user').focus(); }
-  if (!editUser && !pass) { toast('Escribe una contraseña', true); return $('ue_pass').focus(); }
-  if (pass) { const m = politicaClave(user, pass); if (m) { toast(m, true); return $('ue_pass').focus(); } }
-  const btn = $('ue_save'); btn.disabled = true; btn.textContent = 'Guardando…';
+
+async function cargarEquipo(r) {
   try {
-    const r = await api.post('guardarUsuario', { original: editUser || '', user, pass, rol });
-    USUARIOS = r.usuarios; renderUsuarios(); $('userEd').hidden = true;
-    toast(editUser ? `✓ Usuario ${user} actualizado` : `✓ Usuario ${user} creado`);
-    if (r.yo && (r.renombrado || pass)) { closeOv('admOv'); return logout('Tus datos de acceso cambiaron. Entra de nuevo.'); }
-    if (r.yo && rol !== 'admin') { closeOv('admOv'); session.rol = rol; store.set('socios_rol', rol); aplicarRol(); }
-  } catch (err) { if (err.auth) { closeOv('admOv'); return logout(err.message); } toast(err.message, true); }
-  finally { btn.disabled = false; btn.textContent = 'Guardar usuario'; }
+    EQUIPO = r || await api.post('equipo');
+    if (EQUIPO.horasInvitacion) $('invHoras').textContent = EQUIPO.horasInvitacion;
+    $('invRol').innerHTML = EQUIPO.asignables.map(x => `<option value="${x}">${NOMBRE_ROL[x]}</option>`).join('');
+    $('rolesHint').innerHTML = ROLES.filter(x => x !== 'propietario').map(x => `<b>${NOMBRE_ROL[x]}:</b> ${DESC_ROL[x]}.`).join('<br>');
+    renderInvitaciones(); renderUsuarios();
+  } catch (err) { if (err.auth) { closeOv('admOv'); return logout(err.message); } $('usersList').innerHTML = `<div class="vacio-box">${esc(err.message)}</div>`; }
 }
-async function borrarUsuario(user) {
-  try { USUARIOS = (await api.post('eliminarUsuario', { user })).usuarios; renderUsuarios(); toast(`Usuario ${user} eliminado`); }
-  catch (err) { if (err.auth) { closeOv('admOv'); return logout(err.message); } toast(err.message, true); }
+const linkInv = c => location.origin + location.pathname + '?inv=' + c;
+function renderInvitaciones() {
+  const l = EQUIPO.invitaciones || [];
+  $('invList').innerHTML = l.length ? '<p class="hint"><b>Invitaciones pendientes</b> (aún no usadas)</p>' + l.map(x => `
+    <div class="crow">
+      <div class="av">✉</div>
+      <div class="ci"><b>${esc(NOMBRE_ROL[x.rol] || x.rol)}</b><small>Creada por ${esc(x.creadoPor)} · vence ${esc(new Date(x.vence).toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' }))}</small></div>
+      <div class="acts">
+        <button onclick="copiar('${esc(linkInv(x.codigo))}')" aria-label="Copiar link">📋</button>
+        <button class="del" onclick="dosToques(this,()=>cancelarInvitacion('${esc(x.codigo)}'),'✕')" aria-label="Cancelar invitación">✕</button>
+      </div>
+    </div>`).join('') : '';
+}
+// Puedo administrar a alguien de rol menor que el mío (y nunca a mí mismo)
+const administrable = u => u.user !== session.user && nivel(u.rol) < nivel(session.rol);
+function renderUsuarios() {
+  const orden = (a, b) => nivel(b.rol) - nivel(a.rol) || a.user.localeCompare(b.user);
+  $('usersList').innerHTML = [...EQUIPO.usuarios].sort(orden).map(u => {
+    const ok = administrable(u);
+    const sel = ok ? `<select onchange="cambiarRol('${esc(u.user)}', this.value)" aria-label="Rol de ${esc(u.user)}">${EQUIPO.asignables.map(r => `<option value="${r}"${r === u.rol ? ' selected' : ''}>${NOMBRE_ROL[r]}</option>`).join('')}</select>` : '';
+    return `
+    <div class="crow${u.activo ? '' : ' off'}">
+      <div class="av">${esc(u.user[0].toUpperCase())}</div>
+      <div class="ci"><b>${esc(u.user)}${u.user === session.user ? ' <span class="st info">tú</span>' : ''}${u.activo ? '' : ' <span class="st off">desactivado</span>'}</b><small>${esc(NOMBRE_ROL[u.rol] || u.rol)}${u.invitadoPor ? ' · invitado por ' + esc(u.invitadoPor) : ''}</small></div>
+      <div class="acts">
+        ${sel}
+        ${ok ? `<button onclick="abrirRestablecer('${esc(u.user)}')" aria-label="Restablecer contraseña" title="Restablecer contraseña">🔑</button>` : ''}
+        ${ok ? (u.activo
+          ? `<button class="del" onclick="dosToques(this,()=>activar('${esc(u.user)}',false),'🚫')" aria-label="Desactivar" title="Desactivar acceso">🚫</button>`
+          : `<button onclick="activar('${esc(u.user)}',true)" aria-label="Reactivar" title="Reactivar acceso">✅</button>`) : ''}
+        ${ok && session.rol === 'propietario' ? `<button class="del" onclick="dosToques(this,()=>eliminarUsuario('${esc(u.user)}'))" aria-label="Eliminar usuario" title="Eliminar usuario">🗑</button>` : ''}
+      </div>
+    </div>`;
+  }).join('') || '<div class="vacio-box">No hay usuarios.</div>';
+}
+async function accionEquipo(action, extra, msg) {
+  try { const r = await api.post(action, extra); await cargarEquipo(r); if (msg) toast(msg); return true; }
+  catch (err) { errAdmin(err); cargarEquipo(); return false; }
+}
+const cambiarRol = (user, rol) => accionEquipo('cambiarRol', { user, rol }, `✓ ${user} ahora es ${NOMBRE_ROL[rol]}`);
+const activar = (user, activo) => accionEquipo('activar', { user, activo }, activo ? `✓ ${user} reactivado` : `${user} desactivado: ya no puede entrar`);
+const eliminarUsuario = user => accionEquipo('eliminarUsuario', { user }, `Usuario ${user} eliminado`);
+const cancelarInvitacion = codigo => accionEquipo('cancelarInvitacion', { codigo }, 'Invitación cancelada');
+function abrirRestablecer(user) {
+  editUser = user;
+  $('userEdT').textContent = `Restablecer contraseña de ${user}`;
+  $('ue_pass').value = ''; $('ue_pass').type = 'password';
+  $('userEd').hidden = false; $('userEd').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  setTimeout(() => $('ue_pass').focus(), 200);
+}
+async function guardarRestablecer() {
+  const pass = $('ue_pass').value, m = politicaClave(editUser, pass);
+  if (m) { toast(m, true); return $('ue_pass').focus(); }
+  const btn = $('ue_save'); btn.disabled = true;
+  if (await accionEquipo('restablecerClave', { user: editUser, pass }, `✓ Contraseña temporal puesta a ${editUser}`)) $('userEd').hidden = true;
+  btn.disabled = false;
+}
+async function crearInvitacion() {
+  const rol = $('invRol').value, btn = $('invBtn');
+  btn.disabled = true; btn.textContent = 'Creando…';
+  try {
+    const r = await api.post('invitar', { rol });
+    ultimaInv = { link: linkInv(r.codigo), rol: r.rol, vence: r.vence };
+    $('invLink').value = ultimaInv.link;
+    $('invResT').textContent = `Invitación como ${NOMBRE_ROL[r.rol]} · vence ${new Date(r.vence).toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' })}`;
+    $('invRes').hidden = false;
+    cargarEquipo();
+  } catch (err) { errAdmin(err); }
+  finally { btn.disabled = false; btn.textContent = 'Crear invitación'; }
+}
+async function copiar(txt) {
+  try { await navigator.clipboard.writeText(txt); toast('✓ Link copiado'); }
+  catch { $('invLink').value = txt; $('invRes').hidden = false; $('invLink').select(); toast('Selecciona el link y cópialo'); }
+}
+const copiarInvitacion = () => ultimaInv && copiar(ultimaInv.link);
+function whatsInvitacion() {
+  if (!ultimaInv) return;
+  const txt = `Te invito al Registro de Socios del Sindicato de Taxistas Lázaro Cárdenas del Río como ${NOMBRE_ROL[ultimaInv.rol]}. Abre este link para crear tu acceso (sirve una sola vez y vence en ${$('invHoras').textContent} horas): ${ultimaInv.link}`;
+  window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener');
+}
+
+/* ---------- Registro con invitación (?inv=…) ---------- */
+let invCodigo = new URLSearchParams(location.search).get('inv') || '';
+function salirRegistro() {
+  invCodigo = '';
+  try { history.replaceState(null, '', location.pathname); } catch {}
+  ['regRol', 'lp2Box', 'regHint', 'regSalir'].forEach(k => $(k).hidden = true);
+  $('loginBtn').textContent = 'Entrar'; $('lp').autocomplete = 'current-password';
+  showLogin('');
+}
+async function prepararRegistro() {
+  showLogin('');
+  ['regRol', 'lp2Box', 'regHint', 'regSalir'].forEach(k => $(k).hidden = false);
+  $('lp').autocomplete = 'new-password';
+  $('loginBtn').textContent = 'Crear mi acceso'; $('loginBtn').disabled = true;
+  $('regRol').textContent = 'Revisando tu invitación…';
+  try {
+    const r = await api.post('verInvitacion', { codigo: invCodigo });
+    $('regRol').innerHTML = `Te invitaron como <b>${esc(NOMBRE_ROL[r.rol] || r.rol)}</b>. Crea tu usuario y contraseña.`;
+    $('loginBtn').disabled = false;
+  } catch (err) {
+    $('regRol').textContent = err.message;
+  }
+}
+async function registrarConInvitacion() {
+  const user = $('lu').value.trim().toLowerCase(), pass = $('lp').value;
+  if (!/^[a-z0-9._-]{3,20}$/.test(user)) { $('loginErr').textContent = 'El usuario debe tener de 3 a 20 letras o números, sin espacios ni acentos.'; return; }
+  const m = politicaClave(user, pass); if (m) { $('loginErr').textContent = m; return; }
+  if (pass !== $('lp2').value) { $('loginErr').textContent = 'Las contraseñas no coinciden.'; return; }
+  const r = await api.post('registrar', { codigo: invCodigo, user, pass });
+  salirRegistro();
+  return r;
 }
 
 /* ---------- Mi cuenta ---------- */
@@ -2663,7 +2848,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 mostrarInstalar();
 revisarInstalada();
 
-session.token ? showApp() : showLogin();
+invCodigo ? prepararRegistro() : session.token ? showApp() : showLogin();
 </script>
 </body>
 </html>
