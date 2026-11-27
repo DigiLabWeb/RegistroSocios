@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0bbfc4">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://drive.google.com https://*.googleusercontent.com; media-src 'self' blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
 <title>Registro de Socios · Sindicato de Taxistas Lázaro Cárdenas del Río</title>
 <link rel="icon" href="favicon.ico?v=2" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
@@ -449,6 +451,8 @@
   .crow .acts .del{color:var(--coral);background:#fdeeee}
   .crow .acts .del.confirm{width:auto;padding:0 10px;background:var(--coral);color:#fff;font-size:.78rem}
   .crow .av{width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--cyan);display:grid;place-items:center;font-weight:800;flex-shrink:0}
+  .bit{display:flex;flex-direction:column;gap:2px;padding:9px 12px;border-bottom:1px solid var(--foam);font-size:.85rem}
+  .bit b{font-weight:800}.bit small{color:var(--muted);font-weight:600}.bit .warn{color:var(--coral)}
   .vacio-box{text-align:center;color:var(--muted);padding:16px;border:2px dashed var(--foam);border-radius:14px;font-size:.9rem}
   .editor-card{border:2px solid var(--turq);border-radius:16px;padding:14px;margin-top:10px;animation:rise .2s ease}
   .editor-card .sheet-actions{margin-top:14px}
@@ -803,6 +807,7 @@
     <div class="tabs">
       <button class="tab on" id="tabBtnCampos" onclick="verTab('campos')">Campos del registro</button>
       <button class="tab" id="tabBtnUsuarios" onclick="verTab('usuarios')">Usuarios</button>
+      <button class="tab" id="tabBtnBitacora" onclick="verTab('bitacora')">Bitácora</button>
     </div>
 
     <div id="tab-campos">
@@ -834,10 +839,17 @@
       <div class="editor-card" id="userEd" hidden>
         <b id="userEdT">Nuevo usuario</b>
         <div class="lf"><label for="ue_user">Usuario</label><div class="inp"><input id="ue_user" maxlength="20" autocapitalize="none" spellcheck="false" placeholder="Ej. maria"></div></div>
-        <div class="lf"><label for="ue_pass" id="ue_passL">Contraseña</label><div class="inp"><input id="ue_pass" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres"><button type="button" onclick="const p=$('ue_pass');p.type=p.type==='password'?'text':'password'">👁</button></div></div>
+        <div class="lf"><label for="ue_pass" id="ue_passL">Contraseña</label><div class="inp"><input id="ue_pass" type="password" autocomplete="new-password" placeholder="Mínimo 10, con letras y números"><button type="button" onclick="const p=$('ue_pass');p.type=p.type==='password'?'text':'password'">👁</button></div></div>
+        <p class="hint">La contraseña que pongas aquí es temporal: la persona tendrá que cambiarla la primera vez que entre.</p>
         <div class="lf"><label for="ue_rol">Rol</label><div class="inp"><select id="ue_rol"><option value="admin">Administrador</option><option value="capturista">Capturista</option></select></div></div>
         <div class="sheet-actions"><button class="btn btn-soft" onclick="$('userEd').hidden = true">Cancelar</button><button class="btn btn-main" id="ue_save" onclick="guardarUsuario()">Guardar usuario</button></div>
       </div>
+    </div>
+
+    <div id="tab-bitacora" hidden>
+      <div class="adm-head"><b>Últimos movimientos</b><button class="btn btn-turq sm" onclick="cargarBitacora()">↻ Actualizar</button></div>
+      <p class="hint">Quién entró, quién dio de alta, editó o eliminó socios, quién vio una INE completa y cambios de usuarios. Se muestran los 300 más recientes.</p>
+      <div id="bitList"><div class="loader"><i></i><i></i><i></i></div></div>
     </div>
 
     <div class="sheet-actions"><button class="btn btn-soft" onclick="closeOv('admOv')">Cerrar</button></div>
@@ -852,9 +864,10 @@
     <p class="sub" id="cuentaSub"></p>
     <input type="text" autocomplete="username" id="cu_user" hidden>
     <div class="lf"><label for="cu_act">Contraseña actual</label><div class="inp"><input id="cu_act" type="password" autocomplete="current-password"></div></div>
-    <div class="lf"><label for="cu_new">Nueva contraseña</label><div class="inp"><input id="cu_new" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres"></div></div>
+    <div class="lf"><label for="cu_new">Nueva contraseña</label><div class="inp"><input id="cu_new" type="password" autocomplete="new-password" placeholder="Mínimo 10, con letras y números"></div></div>
     <div class="lf"><label for="cu_rep">Repite la nueva contraseña</label><div class="inp"><input id="cu_rep" type="password" autocomplete="new-password"></div></div>
-    <div class="sheet-actions"><button type="button" class="btn btn-soft" onclick="closeOv('cuentaOv')">Cancelar</button><button class="btn btn-main" id="cu_save">Cambiar contraseña</button></div>
+    <p class="hint" id="cu_hint">Usa al menos 10 caracteres que combinen letras y números. No uses tu nombre de usuario ni palabras como "sindicato" o "socios".</p>
+    <div class="sheet-actions"><button type="button" class="btn btn-soft" id="cu_cancel" onclick="closeOv('cuentaOv')">Cancelar</button><button type="button" class="btn btn-soft" id="cu_salir" onclick="logout()" hidden>Salir</button><button class="btn btn-main" id="cu_save">Cambiar contraseña</button></div>
   </form>
 </div>
 
@@ -877,7 +890,7 @@
 <script>
 /* ================= CONFIGURACIÓN ================= */
 const CONFIG = {
-  API_URL: 'https://script.google.com/macros/s/AKfycbwF0OsMRsBRZNVxffk60wjYWGfECimoWt_FEjUM2v7sJq_nELEHpT4pztcplS5Tp64/exec'
+  API_URL: 'https://script.google.com/macros/s/AKfycbz7h481E7SLcQEbrWjKle8zI3oH8yg18wE2gWQZ9BBF1KE7wY6exbLdmmq2Jypbhnw/exec'
 };
 // Usuarios y contraseñas viven en Code.gs (no aquí).
 
@@ -894,7 +907,11 @@ const DEMO = !CONFIG.API_URL || new URLSearchParams(location.search).has('demo')
 async function handle(res) {
   let j;
   try { j = await res.json(); } catch { throw new Error('El servidor no respondió bien. Revisa la implementación de Apps Script.'); }
-  if (!j.ok) { const e = new Error(j.error || 'Error'); e.auth = !!j.auth; e.ocrOff = !!j.ocrOff; throw e; }
+  if (!j.ok) {
+    const e = new Error(j.error || 'Error'); e.auth = !!j.auth; e.ocrOff = !!j.ocrOff; e.cambio = !!j.cambio;
+    if (e.cambio) pedirCambioClave();
+    throw e;
+  }
   return j;
 }
 // fetch con mensaje claro cuando no hay internet
@@ -904,8 +921,7 @@ async function pedir(url, opts) {
 }
 const api = {
   async list() {
-    if (DEMO) return demo.list();
-    return handle(await pedir(CONFIG.API_URL + '?token=' + encodeURIComponent(session.token || '')));
+    return this.post('listar');
   },
   async post(action, extra = {}) {
     if (DEMO) return demo.post(action, extra);
@@ -927,7 +943,7 @@ const demo = {
   all() { try { return JSON.parse(store.get('socios_demo4') || '[]'); } catch { return []; } },
   save(v) { store.set('socios_demo4', JSON.stringify(v)); },
   pub(s) { const p = { ...s, ineFrente: !!s.ineFrenteData, ineReverso: !!s.ineReversoData }; delete p.ineFrenteData; delete p.ineReversoData; delete p.ineFrenteMini; delete p.ineReversoMini; return p; },
-  users() { try { return JSON.parse(store.get('users_demo')) || { gael: { pass: 'admin', rol: 'admin' } }; } catch { return { gael: { pass: 'admin', rol: 'admin' } }; } },
+  users() { try { return JSON.parse(store.get('users_demo')) || { demo: { pass: 'Demo2026prueba', rol: 'admin' } }; } catch { return { demo: { pass: 'Demo2026prueba', rol: 'admin' } }; } },
   saveUsers(u) { store.set('users_demo', JSON.stringify(u)); },
   campos() { try { return JSON.parse(store.get('campos_demo') || '[]'); } catch { return []; } },
   quien() { const u = this.users()[session.user]; if (!u) { const e = new Error('Tu sesión terminó. Vuelve a entrar.'); e.auth = true; throw e; } return { user: session.user, rol: u.rol }; },
@@ -941,6 +957,8 @@ const demo = {
       throw new Error('Usuario o contraseña incorrectos.');
     }
     const w = this.quien();
+    if (action === 'listar') return this.list();
+    if (action === 'bitacora') { if (w.rol !== 'admin') throw new Error('Solo un administrador puede hacer esto.'); return { ok: true, registros: [{ fecha: new Date().toISOString(), usuario: w.user, accion: 'Acceso', detalle: 'modo demostración' }] }; }
     const admin = () => { if (w.rol !== 'admin') throw new Error('Solo un administrador puede hacer esto.'); };
     if (action === 'guardarCampos') {
       admin();
@@ -954,7 +972,7 @@ const demo = {
       if (!/^[a-z0-9._-]{3,20}$/.test(nu)) throw new Error('El usuario debe tener de 3 a 20 letras o números, sin espacios ni acentos.');
       if (nu !== original && u[nu]) throw new Error(`Ya existe el usuario "${nu}".`);
       if (!original && !pass) throw new Error('Escribe una contraseña.');
-      if (pass && pass.length < 8) throw new Error('La contraseña debe tener al menos 8 caracteres.');
+      if (pass) { const m = politicaClave(nu, pass); if (m) throw new Error(m); }
       if (original && u[original].rol === 'admin' && rol !== 'admin' && Object.keys(u).filter(k => k !== original && u[k].rol === 'admin').length === 0) throw new Error('Debe quedar al menos un administrador.');
       const rec = original ? u[original] : {};
       rec.rol = rol === 'capturista' ? 'capturista' : 'admin'; if (pass) rec.pass = pass;
@@ -971,8 +989,8 @@ const demo = {
     if (action === 'cambiarClave') {
       const u = this.users();
       if (u[w.user].pass !== actual) throw new Error('La contraseña actual no es correcta.');
-      if (String(nueva).length < 8) throw new Error('La nueva contraseña debe tener al menos 8 caracteres.');
-      u[w.user].pass = nueva; this.saveUsers(u); return { ok: true };
+      const m = politicaClave(w.user, nueva); if (m) throw new Error(m);
+      u[w.user].pass = nueva; this.saveUsers(u); return { ok: true, token: 'demo' };
     }
     if (action === 'leerIne') {
       await new Promise(r => setTimeout(r, 700));
@@ -1016,6 +1034,17 @@ const demo = {
 
 /* ================= UTILIDADES ================= */
 const $ = id => document.getElementById(id);
+// Solo imágenes en base64 puro (nada de texto extra que pudiera ejecutarse)
+const IMG_OK = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/]+=*$/;
+// Misma regla de contraseñas que el servidor
+function politicaClave(user, pass) {
+  const p = String(pass || ''), low = p.toLowerCase();
+  if (p.length < 10) return 'La contraseña debe tener al menos 10 caracteres.';
+  if (!/[a-zA-ZñÑ]/.test(p) || !/\d/.test(p)) return 'La contraseña debe combinar letras y números.';
+  if (user && low.includes(String(user).toLowerCase())) return 'La contraseña no puede contener el nombre de usuario.';
+  if (['1234567890', '0123456789', 'contraseña', 'contrasena', 'password', 'qwertyuiop', 'sindicato', 'taxistas', 'registro', 'socios', 'admin'].some(c => low.includes(c) && low.length - c.length < 4) || /^(.)\1+$/.test(p)) return 'Esa contraseña es demasiado fácil de adivinar.';
+  return '';
+}
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 const fold = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[\s-]/g, '');
 const initials = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
@@ -1138,6 +1167,7 @@ function showApp() {
 function logout(msg) {
   store.del('socios_token'); store.del('socios_user'); store.del('socios_rol');
   session = {}; socios = [];
+  cambioForzado = false; $('cuentaOv').classList.remove('forzado');
   document.querySelectorAll('.overlay.open').forEach(o => o.classList.remove('open'));
   showLogin(msg);
 }
@@ -1153,6 +1183,7 @@ $('loginForm').addEventListener('submit', async e => {
     session.rol = r.rol || '';
     $('lp').value = '';
     showApp();
+    if (r.debeCambiar) pedirCambioClave();
   } catch (err) {
     $('loginErr').textContent = err.message;
     const b = document.querySelector('.badge');
@@ -1300,7 +1331,9 @@ async function cargarIne(s) {
   const pintar = (lado, src) => {
     const box = $('iv-' + lado);
     if (!box || !box.isConnected || !src) return;
-    box.innerHTML = `<img src="${src}" alt="INE ${lado}">`;
+    if (!IMG_OK.test(src)) return;
+    const im = new Image(); im.src = src; im.alt = 'INE ' + lado;
+    box.replaceChildren(im);
     box.onclick = () => ampliarIne(s, lado, src);
   };
   try {
@@ -2302,12 +2335,12 @@ async function doDelete(id) {
 
 /* ================= EVENTOS ================= */
 $('q').addEventListener('input', render);
-document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); }));
+document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o && !o.classList.contains('forzado')) o.classList.remove('open'); }));
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if ($('editor').classList.contains('open')) return cerrarEditor();
   if ($('scanner').classList.contains('open')) return stopScan();
-  document.querySelectorAll('.overlay.open,.lightbox.open').forEach(o => o.classList.remove('open'));
+  document.querySelectorAll('.overlay.open:not(.forzado),.lightbox.open').forEach(o => o.classList.remove('open'));
 });
 
 /* ================= CAMPOS PERSONALIZADOS EN EL FORMULARIO ================= */
@@ -2355,9 +2388,12 @@ function validarExtras() {
 let USUARIOS = [], editCampo = null, editUser = null;
 function abrirAdmin() { verTab('campos'); $('campoEd').hidden = true; $('userEd').hidden = true; renderCampos(); openOv('admOv'); }
 function verTab(t) {
-  $('tab-campos').hidden = t !== 'campos'; $('tab-usuarios').hidden = t !== 'usuarios';
-  $('tabBtnCampos').classList.toggle('on', t === 'campos'); $('tabBtnUsuarios').classList.toggle('on', t === 'usuarios');
+  ['campos', 'usuarios', 'bitacora'].forEach(k => {
+    $('tab-' + k).hidden = t !== k;
+    $('tabBtn' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('on', t === k);
+  });
   if (t === 'usuarios') cargarUsuarios();
+  if (t === 'bitacora') cargarBitacora();
 }
 // Botón eliminar de dos toques: el primero pregunta, el segundo elimina
 function dosToques(btn, accion) {
@@ -2412,6 +2448,15 @@ async function guardarCampo() {
 function moverCampo(i, d) { const l = [...CAMPOS]; [l[i], l[i + d]] = [l[i + d], l[i]]; guardarCampos(l, '✓ Orden actualizado'); }
 function borrarCampo(i) { const n = CAMPOS[i].etiqueta; guardarCampos(CAMPOS.filter((_, j) => j !== i), `Campo "${n}" eliminado (los datos ya capturados se conservan)`); }
 
+async function cargarBitacora() {
+  $('bitList').innerHTML = '<div class="loader"><i></i><i></i><i></i></div>';
+  try {
+    const r = (await api.post('bitacora')).registros || [];
+    const alerta = a => ['Acceso fallido', 'Bloqueo', 'Baja de socio'].includes(a);
+    $('bitList').innerHTML = r.length ? r.map(x => `<div class="bit"><b class="${alerta(x.accion) ? 'warn' : ''}">${esc(x.accion)} · ${esc(x.usuario)}</b>${x.detalle ? `<span>${esc(x.detalle)}</span>` : ''}<small>${esc(new Date(x.fecha).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' }))}</small></div>`).join('')
+      : '<div class="vacio-box">Todavía no hay movimientos registrados.</div>';
+  } catch (err) { if (err.auth) { closeOv('admOv'); return logout(err.message); } $('bitList').innerHTML = `<div class="vacio-box">${esc(err.message)}</div>`; }
+}
 async function cargarUsuarios() {
   try { USUARIOS = (await api.post('usuarios')).usuarios; renderUsuarios(); }
   catch (err) { if (err.auth) { closeOv('admOv'); return logout(err.message); } $('usersList').innerHTML = `<div class="vacio-box">${esc(err.message)}</div>`; }
@@ -2441,7 +2486,7 @@ async function guardarUsuario() {
   const user = $('ue_user').value.trim().toLowerCase(), pass = $('ue_pass').value, rol = $('ue_rol').value;
   if (!/^[a-z0-9._-]{3,20}$/.test(user)) { toast('Usuario: de 3 a 20 letras o números, sin espacios ni acentos', true); return $('ue_user').focus(); }
   if (!editUser && !pass) { toast('Escribe una contraseña', true); return $('ue_pass').focus(); }
-  if (pass && pass.length < 8) { toast('La contraseña debe tener al menos 8 caracteres', true); return $('ue_pass').focus(); }
+  if (pass) { const m = politicaClave(user, pass); if (m) { toast(m, true); return $('ue_pass').focus(); } }
   const btn = $('ue_save'); btn.disabled = true; btn.textContent = 'Guardando…';
   try {
     const r = await api.post('guardarUsuario', { original: editUser || '', user, pass, rol });
@@ -2458,8 +2503,19 @@ async function borrarUsuario(user) {
 }
 
 /* ---------- Mi cuenta ---------- */
-function abrirCuenta() {
-  $('cuentaSub').textContent = `${session.user} · ${session.rol === 'admin' ? 'Administrador' : 'Capturista'}`;
+let cambioForzado = false;
+// El servidor pide cambiar la contraseña (débil o temporal): no se puede usar la app hasta hacerlo
+function pedirCambioClave() {
+  if (cambioForzado && $('cuentaOv').classList.contains('open')) return;
+  abrirCuenta(true);
+}
+function abrirCuenta(forzado = false) {
+  cambioForzado = !!forzado;
+  $('cuentaOv').classList.toggle('forzado', cambioForzado);
+  $('cu_cancel').hidden = cambioForzado; $('cu_salir').hidden = !cambioForzado;
+  $('cuentaSub').textContent = cambioForzado
+    ? 'Por seguridad, crea una contraseña nueva antes de continuar.'
+    : `${session.user} · ${session.rol === 'admin' ? 'Administrador' : 'Capturista'}`;
   $('cu_user').value = session.user || '';
   ['cu_act', 'cu_new', 'cu_rep'].forEach(k => $(k).value = '');
   openOv('cuentaOv'); setTimeout(() => $('cu_act').focus(), 200);
@@ -2468,10 +2524,17 @@ $('cuentaForm').addEventListener('submit', async e => {
   e.preventDefault();
   const actual = $('cu_act').value, nueva = $('cu_new').value;
   if (!actual) { toast('Escribe tu contraseña actual', true); return $('cu_act').focus(); }
-  if (nueva.length < 8) { toast('La nueva contraseña debe tener al menos 8 caracteres', true); return $('cu_new').focus(); }
+  const m = politicaClave(session.user, nueva); if (m) { toast(m, true); return $('cu_new').focus(); }
   if (nueva !== $('cu_rep').value) { toast('Las contraseñas nuevas no coinciden', true); return $('cu_rep').focus(); }
   const btn = $('cu_save'); btn.disabled = true; btn.textContent = 'Guardando…';
-  try { await api.post('cambiarClave', { actual, nueva }); closeOv('cuentaOv'); toast('✓ Contraseña cambiada'); }
+  try {
+    const r = await api.post('cambiarClave', { actual, nueva });
+    if (r.token) { session.token = r.token; store.set('socios_token', r.token); }   // las demás sesiones abiertas se cierran
+    const eraForzado = cambioForzado;
+    cambioForzado = false; $('cuentaOv').classList.remove('forzado');
+    closeOv('cuentaOv'); toast('✓ Contraseña cambiada');
+    if (eraForzado) load();
+  }
   catch (err) { if (err.auth) { closeOv('cuentaOv'); return logout(err.message); } toast(err.message, true); }
   finally { btn.disabled = false; btn.textContent = 'Cambiar contraseña'; }
 });
